@@ -1,6 +1,7 @@
 import { useContext } from "react";
 import { StatsContext } from "../context/StatsContext";
 import { Button } from "../components/ui/button";
+import { Link } from "react-router-dom";
 
 const Home = () => {
   const context = useContext(StatsContext);
@@ -27,7 +28,11 @@ const Home = () => {
         <Button onClick={handleClick}>Escrever linha de código</Button>
       </div>
 
-      <div className="flex flex-wrap gap-4 justify-center"></div>
+      <div className="flex flex-wrap gap-4 justify-center">
+        <Link to="/upgrades">
+          <Button>Ver Melhorias</Button>
+        </Link>
+      </div>
 
       {money >= sacrificeCost && (
         <Button variant="destructive" onClick={handleSacrifice}>
