@@ -5,7 +5,9 @@ import App from "./App";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import Home from "./Routes/Home";
 import { StatsProvider } from "./context/StatsProvider";
+import { MusicProvider } from "./context/MusicContext";
 import Upgrades from "./Routes/Upgrades";
+import Start from "./Routes/Start";
 
 const router = createBrowserRouter([
   {
@@ -14,6 +16,10 @@ const router = createBrowserRouter([
     children: [
       {
         path: "/",
+        element: <Start />,
+      },
+      {
+        path: "/home",
         element: <Home />,
       },
       {
@@ -27,7 +33,9 @@ const router = createBrowserRouter([
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <StatsProvider>
-      <RouterProvider router={router} />
+      <MusicProvider>
+        <RouterProvider router={router} />
+      </MusicProvider>
     </StatsProvider>
   </StrictMode>,
 );

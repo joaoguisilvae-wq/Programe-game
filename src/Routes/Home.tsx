@@ -3,6 +3,7 @@ import { StatsContext } from "../context/StatsContext";
 import { Button } from "../components/ui/button";
 import { Link } from "react-router-dom";
 import Footer from "@/components/Footer";
+import MusicPlayer from "../components/MusicPlayer";
 import { CodeBackground, MAX_BG_LINES } from "../components/CodeBackground";
 import { codeTemplates, type CodeLine } from "../lib/CodeLines";
 
@@ -86,8 +87,9 @@ const Home = () => {
             </div>
           </div>
 
-          {/* Área direita (20-25% width): Links/botões de navegação */}
-          <div className="w-[22%] h-[95dvh] flex flex-col items-center justify-center gap-4 p-4 border-l border-border/20">
+          {/* Área direita (20-25% width): Music Player + Links/botões de navegação */}
+          <div className="w-[22%] h-[95dvh] flex flex-col items-center gap-4 p-4 border-l border-b border-border/60">
+            <MusicPlayer />
             <Link to="/upgrades" className="w-full mx-auto">
               <Button
                 variant="secondary"
