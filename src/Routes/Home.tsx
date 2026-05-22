@@ -1,44 +1,106 @@
-import { useContext } from "react";
+import { useContext, useState, useCallback, useRef } from "react";
 import { StatsContext } from "../context/StatsContext";
 import { Button } from "../components/ui/button";
 import { Link } from "react-router-dom";
+import Footer from "@/components/Footer";
+import { CodeBackground, MAX_BG_LINES } from "../components/CodeBackground";
+import { codeTemplates, type CodeLine } from "../lib/CodeLines";
+
+import { CircleFadingArrowUp } from "lucide-react";
+
+let nextLineId = 0;
 
 const Home = () => {
   const context = useContext(StatsContext);
+
+  const [bgLines, setBgLines] = useState<CodeLine[]>([]);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  const onCodeClick = useCallback(() => {
+    if (!context) return;
+
+    const { handleClick: contextHandleClick } = context;
+    contextHandleClick();
+
+    const template =
+      codeTemplates[Math.floor(Math.random() * codeTemplates.length)];
+    const newLine: CodeLine = {
+      id: nextLineId++,
+      html: template(),
+      indent: Math.floor(Math.random() * 4),
+      dim: Math.random() < 0.3,
+    };
+
+    setBgLines((prev) => {
+      const updated = [newLine, ...prev];
+      return updated.length > MAX_BG_LINES
+        ? updated.slice(0, MAX_BG_LINES)
+        : updated;
+    });
+  }, [context]);
 
   if (!context) {
     return null;
   }
 
-  const {
-    line,
-    money,
-    sacrificeCost,
-    sacrificeLevel,
-    upgrades,
-    handleClick,
-    handleSacrifice,
-  } = context;
+  const { line, money, sacrificeCost, sacrificeLevel, handleSacrifice } =
+    context;
 
   return (
-    <div className="bg-background text-foreground min-h-screen flex  items-center justify-center gap-4">
-      <div className="">
-        <p className="bg-muted px-4 py-2 rounded">Linhas escritas: {line}</p>
-        <p className="bg-muted px-4 py-2 rounded">Dinheiro: {money}</p>
-        <Button onClick={handleClick}>Escrever linha de código</Button>
-      </div>
+    <div className="min-h-screen flex flex-col">
+      <div className="flex-1 flex flex-col">
+        <div className="flex-1 flex">
+          {/* Área esquerda (75-80% width): CodeBackground + Botão sobreposto */}
+          <div className="w-[78%] h-[95dvh] relative flex items-center justify-center">
+            {/* CodeBackground como fundo */}
+            <div ref={containerRef} className="absolute inset-0">
+              <CodeBackground
+                lines={bgLines}
+                totalLines={line}
+                maxLines={MAX_BG_LINES}
+              />
+            </div>
 
-      <div className="flex flex-wrap gap-4 justify-center">
-        <Link to="/upgrades">
-          <Button>Ver Melhorias</Button>
-        </Link>
-      </div>
+            {/* Botão e contadores sobrepostos no centro */}
+            <div className="relative z-20 flex flex-col items-center gap-4">
+              <div className="flex gap-4 mb-2">
+                <p className="bg-background/60 backdrop-blur-sm px-4 py-2 rounded-lg border border-border/30 text-sm">
+                  Dinheiro:{" "}
+                  <span className="font-bold text-yellow-400">{money}</span>
+                </p>
+              </div>
 
-      {money >= sacrificeCost && (
-        <Button variant="destructive" onClick={handleSacrifice}>
-          Sacrifício {sacrificeCost} dinheiros (Nv. {sacrificeLevel})
-        </Button>
-      )}
+              <Button
+                size="lg"
+                onClick={onCodeClick}
+                className="text-lg px-8 py-6 shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 transition-all duration-200"
+              >
+                Escrever linha de código
+              </Button>
+
+              {money >= sacrificeCost && (
+                <Button variant="destructive" onClick={handleSacrifice}>
+                  Sacrifício {sacrificeCost} dinheiros (Nv. {sacrificeLevel})
+                </Button>
+              )}
+            </div>
+          </div>
+
+          {/* Área direita (20-25% width): Links/botões de navegação */}
+          <div className="w-[22%] h-[95dvh] flex flex-col items-center justify-center gap-4 p-4 border-l border-border/20">
+            <Link to="/upgrades" className="w-full mx-auto">
+              <Button
+                variant="secondary"
+                className="w-[62%] h-[100px] text-sm ml-[21%]"
+              >
+                <CircleFadingArrowUp /> Melhorias
+              </Button>
+            </Link>
+          </div>
+        </div>
+        {/* Footer */}
+        <Footer />
+      </div>
     </div>
   );
 };
