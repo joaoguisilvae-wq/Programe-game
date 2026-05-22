@@ -28,7 +28,7 @@ export default function FloatingDots({ count = 20 }: { count?: number }) {
         }) => (
           <motion.div
             key={dot.id}
-            className="absolute rounded-full bg-blue-500/20"
+            className="absolute rounded-full bg-primary"
             style={{
               left: `${dot.x}%`,
               top: `${dot.y}%`,
