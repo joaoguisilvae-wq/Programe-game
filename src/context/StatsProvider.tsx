@@ -12,7 +12,7 @@ const UPGRADE_DEFINITIONS: UpgradeDefinition[] = [
     maxLevel: 100,
     effect: { type: "linePerClick", value: 1 },
     children: ["mais-linhas-2", "mais-linhas-3"],
-    position: { x: 250, y: 50 },
+    position: { x: 350, y: 300 },
   },
   {
     id: "mais-linhas-2",
@@ -26,7 +26,7 @@ const UPGRADE_DEFINITIONS: UpgradeDefinition[] = [
     maxLevel: 50,
     effect: { type: "linePerClick", value: 2 },
     children: ["mais-linhas-3"],
-    position: { x: 100, y: 200 },
+    position: { x: 600, y: 80 },
   },
   {
     id: "mais-linhas-3",
@@ -41,7 +41,7 @@ const UPGRADE_DEFINITIONS: UpgradeDefinition[] = [
     maxLevel: 20,
     effect: { type: "clickMultiplier", value: 2 },
     children: [],
-    position: { x: 400, y: 200 },
+    position: { x: 600, y: 280 },
   },
   {
     id: "teclado-mecanico",
@@ -52,7 +52,7 @@ const UPGRADE_DEFINITIONS: UpgradeDefinition[] = [
     maxLevel: 10,
     effect: { type: "moneyPerClick", value: 1 },
     children: [],
-    position: { x: 250, y: 350 },
+    position: { x: 350, y: 520 },
   },
 ];
 
@@ -98,11 +98,6 @@ export const StatsProvider = ({ children }: { children: ReactNode }) => {
       (prev) =>
         prev + (1 + moneyBonus) * clickMultiplier * (sacrificeLevel + 1),
     );
-
-    if (line >= 10) {
-      setMoney((prev) => prev + 10);
-      setLine(0);
-    }
   };
 
   const buyUpgrade = useCallback(
