@@ -151,6 +151,7 @@ export const StatsProvider = ({ children }: { children: ReactNode }) => {
 
   const upgradesForContext = upgrades.map((u) => {
     const unlocked = u.isUnlocked(upgrades, money, line);
+    const revealed = u.isRevealed(upgrades);
     return {
       id: u.id,
       name: u.name,
@@ -161,6 +162,7 @@ export const StatsProvider = ({ children }: { children: ReactNode }) => {
       children: u.children,
       position: u.position,
       unlocked,
+      revealed,
       canAfford: u.canAfford(money),
       buy: buyUpgrade(u.id),
     };

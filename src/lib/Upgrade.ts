@@ -53,6 +53,17 @@ export class Upgrade {
     return moneyReq ? moneyReq.amount : 0;
   }
 
+  isRevealed(upgrades: Upgrade[]): boolean {
+    // Só verifica requisitos de outras upgrades (ignora dinheiro/linhas)
+    for (const req of this.requirements) {
+      if (req.type === "upgrade") {
+        const prereq = upgrades.find((u) => u.id === req.upgradeId);
+        if (!prereq || prereq.level < req.minLevel) return false;
+      }
+    }
+    return this.level < this.maxLevel;
+  }
+
   isUnlocked(upgrades: Upgrade[], money: number, line: number): boolean {
     for (const req of this.requirements) {
       switch (req.type) {

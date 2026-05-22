@@ -1,4 +1,4 @@
-import { useContext, useRef, useEffect, useState } from "react";
+import { useContext, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { StatsContext } from "../context/StatsContext";
 import { Button } from "../components/ui/button";
@@ -8,27 +8,76 @@ import { Link } from "react-router-dom";
 const CARD_WIDTH = 192; // w-48
 const CARD_HEIGHT = 120; // altura aproximada do card
 
+type Edge = "top" | "right" | "bottom" | "left";
+
+/** Calcula de qual borda do card pai a linha deve sair e em qual borda do filho entrar */
+function getEdgeConnections(
+  parentX: number,
+  parentY: number,
+  childX: number,
+  childY: number,
+): { parentEdge: Edge; childEdge: Edge } {
+  const pCenterX = parentX + CARD_WIDTH / 2;
+  const pCenterY = parentY + CARD_HEIGHT / 2;
+  const cCenterX = childX + CARD_WIDTH / 2;
+  const cCenterY = childY + CARD_HEIGHT / 2;
+
+  const dx = cCenterX - pCenterX;
+  const dy = cCenterY - pCenterY;
+
+  // Ângulo em graus (0 = direita, 90 = baixo, etc)
+  const angle = Math.atan2(dy, dx) * (180 / Math.PI);
+
+  // Normaliza para 0-360
+  const normalized = ((angle % 360) + 360) % 360;
+
+  // Determina borda de saída do pai baseada no ângulo
+  let parentEdge: Edge;
+  if (normalized >= 45 && normalized < 135) {
+    parentEdge = "bottom"; // filho está abaixo
+  } else if (normalized >= 135 && normalized < 225) {
+    parentEdge = "left"; // filho está à esquerda
+  } else if (normalized >= 225 && normalized < 315) {
+    parentEdge = "top"; // filho está acima
+  } else {
+    parentEdge = "right"; // filho está à direita
+  }
+
+  // Borda de entrada do filho é a oposta
+  const childEdge: Edge =
+    parentEdge === "top"
+      ? "bottom"
+      : parentEdge === "bottom"
+        ? "top"
+        : parentEdge === "left"
+          ? "right"
+          : "left";
+
+  return { parentEdge, childEdge };
+}
+
+/** Retorna o ponto (x,y) da borda de um card */
+function getEdgePoint(
+  cardX: number,
+  cardY: number,
+  edge: Edge,
+): { x: number; y: number } {
+  switch (edge) {
+    case "top":
+      return { x: cardX + CARD_WIDTH / 2, y: cardY };
+    case "bottom":
+      return { x: cardX + CARD_WIDTH / 2, y: cardY + CARD_HEIGHT };
+    case "left":
+      return { x: cardX, y: cardY + CARD_HEIGHT / 2 };
+    case "right":
+      return { x: cardX + CARD_WIDTH, y: cardY + CARD_HEIGHT / 2 };
+  }
+}
+
 const Upgrades = () => {
   const context = useContext(StatsContext);
   const viewportRef = useRef<HTMLDivElement>(null);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
-
-  useEffect(() => {
-    if (!viewportRef.current) return;
-
-    const viewport = viewportRef.current;
-    const centerX = viewport.clientWidth / 2;
-    const centerY = viewport.clientHeight / 2;
-
-    // Centraliza "mais-linhas" no centro da viewport
-    const mainUpgrade = context?.upgrades.find((u) => u.id === "mais-linhas");
-    if (mainUpgrade) {
-      setOffset({
-        x: centerX - mainUpgrade.position.x - CARD_WIDTH / 2,
-        y: centerY - mainUpgrade.position.y - CARD_HEIGHT / 2,
-      });
-    }
-  }, [context]);
 
   if (!context) {
     return null;
@@ -36,11 +85,11 @@ const Upgrades = () => {
 
   const { money, upgrades } = context;
 
-  // Só mostrar upgrades desbloqueadas (e sempre mostrar "mais-linhas" que é a inicial)
+  // Só mostrar upgrades reveladas (requisitos de outras upgrades atendidos, ignorando dinheiro)
+  // e sempre mostrar "mais-linhas" que é a inicial
   const visibleUpgrades = upgrades.filter(
-    (up) => up.unlocked || up.id === "mais-linhas",
+    (up) => up.revealed || up.id === "mais-linhas",
   );
-
   const maxX = Math.max(...upgrades.map((u) => u.position.x)) + 220;
   const maxY = Math.max(...upgrades.map((u) => u.position.y)) + 140;
 
@@ -50,7 +99,7 @@ const Upgrades = () => {
 
       {/* Indicador de dinheiro no topo */}
       <motion.p
-        className="bg-muted px-4 py-2 rounded inline-block mb-4 relative z-10 m-4"
+        className="bg-muted px-4 py-2 rounded inline-block relative z-10 m-4"
         initial={{ opacity: 0, x: 20 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.4 }}
@@ -58,12 +107,11 @@ const Upgrades = () => {
         Dinheiro: {money}
       </motion.p>
 
-      {/* Viewport com overflow hidden */}
+      {/* Viewport com overflow hidden e flex pra centralizar */}
       <div
         ref={viewportRef}
-        className="absolute inset-0 top-16 overflow-hidden"
+        className="absolute inset-0 top-14 overflow-hidden flex items-center justify-center"
       >
-        {/* motion.drag ocupa a viewport inteira pra área arrastável ser a tela toda */}
         <motion.div
           drag
           dragElastic={0.05}
@@ -76,9 +124,8 @@ const Upgrades = () => {
               y: prev.y + info.offset.y,
             }));
           }}
-          className="absolute inset-0 cursor-grab active:cursor-grabbing"
+          className="cursor-grab active:cursor-grabbing"
         >
-          {/* Container centralizado dos upgrades */}
           <div className="relative" style={{ width: maxX, height: maxY }}>
             {/* Animated SVG Lines */}
             <svg
@@ -92,13 +139,31 @@ const Upgrades = () => {
                   if (!child) return null;
                   if (!child.unlocked && child.id !== "mais-linhas")
                     return null;
+
+                  const { parentEdge, childEdge } = getEdgeConnections(
+                    up.position.x,
+                    up.position.y,
+                    child.position.x,
+                    child.position.y,
+                  );
+                  const from = getEdgePoint(
+                    up.position.x,
+                    up.position.y,
+                    parentEdge,
+                  );
+                  const to = getEdgePoint(
+                    child.position.x,
+                    child.position.y,
+                    childEdge,
+                  );
+
                   return (
                     <motion.line
                       key={`${up.id}-${childId}`}
-                      x1={up.position.x + CARD_WIDTH / 2}
-                      y1={up.position.y + CARD_HEIGHT / 2}
-                      x2={child.position.x + CARD_WIDTH / 2}
-                      y2={child.position.y + CARD_HEIGHT / 2}
+                      x1={from.x}
+                      y1={from.y}
+                      x2={to.x}
+                      y2={to.y}
                       stroke={
                         child.unlocked
                           ? "hsl(142, 76%, 36%)"
@@ -192,7 +257,7 @@ const Upgrades = () => {
 
       {/* Botão Voltar fixo no canto inferior direito */}
       <motion.div className="fixed bottom-4 right-4 z-20">
-        <Link to="/">
+        <Link to="/home">
           <Button variant="outline" className="shadow-lg">
             ← Voltar
           </Button>
@@ -204,17 +269,7 @@ const Upgrades = () => {
         <Button
           variant="secondary"
           className="shadow-lg"
-          onClick={() => {
-            const mainUpgrade = upgrades.find((u) => u.id === "mais-linhas");
-            if (mainUpgrade && viewportRef.current) {
-              const centerX = viewportRef.current.clientWidth / 2;
-              const centerY = viewportRef.current.clientHeight / 2;
-              setOffset({
-                x: centerX - mainUpgrade.position.x - CARD_WIDTH / 2,
-                y: centerY - mainUpgrade.position.y - CARD_HEIGHT / 2,
-              });
-            }
-          }}
+          onClick={() => setOffset({ x: 0, y: 0 })}
         >
           ⊙ Recentralizar
         </Button>

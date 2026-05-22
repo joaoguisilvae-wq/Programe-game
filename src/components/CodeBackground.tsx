@@ -71,25 +71,25 @@ export function CodeBackground({ lines, totalLines, maxLines }: Props) {
         {/* Activity Bar (barra lateral esquerda estilo VS Code) */}
         <div className="w-10 shrink-0 z-10 flex flex-col items-center pt-3 gap-4 bg-background border-r border-border/60">
           <span
-            className="text-foreground/20 text-xs select-none"
+            className="text-foreground/70 text-xs select-none"
             title="Archives"
           >
             <BookCopy />
           </span>
           <span
-            className="text-foreground/20 text-xs select-none"
+            className="text-foreground/70 text-xs select-none"
             title="Search"
           >
             <Search />
           </span>
           <span
-            className="text-foreground/20 text-xs select-none"
+            className="text-foreground/70 text-xs select-none"
             title="Git Control"
           >
             <GitGraph />
           </span>
           <span
-            className="text-foreground/15 text-xs select-none"
+            className="text-foreground/65 text-xs select-none"
             title="Debug"
           >
             <BugPlay />
@@ -152,7 +152,7 @@ export function CodeBackground({ lines, totalLines, maxLines }: Props) {
       </div>
 
       {/* Status Bar (canto inferior direito estilo VS Code) */}
-      <div className="flex items-center gap-3 px-3 py-1 text-[10px] text-muted-foreground/30 bg-background/40 border-t border-border/10 select-none shrink-0 justify-end">
+      <div className="flex items-center gap-3 px-3 py-1 text-[14px] text-muted-foreground/80 bg-background/40 border-t border-border/40 select-none shrink-0 justify-end">
         <span>Ln {totalLines}, Col 1</span>
         <span>⎔</span>
         <span>UTF-8</span>

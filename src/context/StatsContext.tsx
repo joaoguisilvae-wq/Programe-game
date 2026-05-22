@@ -10,6 +10,7 @@ export interface UpgradeContextItem {
   children: string[];
   position: { x: number; y: number };
   unlocked: boolean;
+  revealed: boolean;
   canAfford: boolean;
   buy: () => void;
 }
