@@ -19,8 +19,8 @@ const Start = () => {
         />
       </video>
 
-      {/* Overlay escuro para legibilidade */}
-      <div className="absolute inset-0 bg-black/60" />
+      {/* Overlay escuro com blur */}
+      <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" />
 
       {/* Conteúdo */}
       <div className="relative z-10 flex flex-col items-center justify-center h-full text-white">
@@ -33,18 +33,40 @@ const Start = () => {
           <h1 className="text-5xl font-bold mb-4 drop-shadow-lg">
             Programe Game
           </h1>
-          <p className="text-lg text-gray-300 mb-8 drop-shadow-md">
+          <p className="text-lg text-gray-300 mb-10 drop-shadow-md">
             Aprenda programação enquanto joga
           </p>
 
-          <Link to="/home">
-            <Button
-              size="lg"
-              className="text-lg px-10 py-6 shadow-xl hover:scale-105 transition-transform"
-            >
-              Iniciar
-            </Button>
-          </Link>
+          <div className="flex flex-col items-center gap-4">
+            <Link to="/home">
+              <Button
+                size="lg"
+                className="text-lg px-10 py-6 shadow-xl hover:scale-105 transition-transform w-56"
+              >
+                Iniciar
+              </Button>
+            </Link>
+
+            <div className="flex gap-4">
+              <Link to="/achievements">
+                <Button
+                  variant="outline"
+                  className="text-base px-6 py-5 shadow-lg hover:scale-105 transition-transform border-white/20 text-gray-200 hover:text-white hover:bg-white/10"
+                >
+                  Conquistas
+                </Button>
+              </Link>
+
+              <Link to="/settings">
+                <Button
+                  variant="outline"
+                  className="text-base px-6 py-5 shadow-lg hover:scale-105 transition-transform border-white/20 text-gray-200 hover:text-white hover:bg-white/10"
+                >
+                  Configurações
+                </Button>
+              </Link>
+            </div>
+          </div>
         </motion.div>
       </div>
     </div>
