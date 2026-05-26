@@ -15,6 +15,17 @@ export interface UpgradeContextItem {
   buy: () => void;
 }
 
+export interface LinkCardContextItem {
+  id: string;
+  name: string;
+  description: string;
+  position: { x: number; y: number };
+  linkTo: string;
+  unlocked: boolean;
+  revealed: boolean;
+  canUnlock: boolean;
+}
+
 export interface StatsContextType {
   money: number;
   line: number;
@@ -22,7 +33,10 @@ export interface StatsContextType {
   sacrificeCost: number;
   handleClick: () => void;
   handleSacrifice: () => void;
+  handleDevBoost: () => void;
+  unlockLinkCard: (linkCardId: string) => void;
   upgrades: UpgradeContextItem[];
+  linkCards: LinkCardContextItem[];
 }
 
 export const StatsContext = createContext<StatsContextType | null>(null);

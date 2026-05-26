@@ -83,29 +83,38 @@ const Upgrades = () => {
     return null;
   }
 
-  const { money, upgrades } = context;
+  const { money, line, upgrades, linkCards, unlockLinkCard } = context;
 
   // Só mostrar upgrades reveladas (requisitos de outras upgrades atendidos, ignorando dinheiro)
   // e sempre mostrar "mais-linhas" que é a inicial
   const visibleUpgrades = upgrades.filter(
     (up) => up.revealed || up.id === "mais-linhas",
   );
-  const maxX = Math.max(...upgrades.map((u) => u.position.x)) + 220;
-  const maxY = Math.max(...upgrades.map((u) => u.position.y)) + 140;
+
+  // LinkCards visíveis se revelados
+  const visibleLinkCards = linkCards.filter((lc) => lc.revealed);
+
+  const allPositions = [
+    ...upgrades.map((u) => u.position),
+    ...linkCards.map((lc) => lc.position),
+  ];
+  const maxX = Math.max(...allPositions.map((p) => p.x)) + 220;
+  const maxY = Math.max(...allPositions.map((p) => p.y)) + 140;
 
   return (
     <div className="bg-background text-foreground min-h-screen relative">
       <FloatingDots count={60} />
 
-      {/* Indicador de dinheiro no topo */}
-      <motion.p
-        className="bg-muted px-4 py-2 rounded inline-block relative z-10 m-4"
+      {/* Indicadores no topo */}
+      <motion.div
+        className="relative z-10 m-4 flex gap-4"
         initial={{ opacity: 0, x: 20 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.4 }}
       >
-        Dinheiro: {money}
-      </motion.p>
+        <span className="bg-muted px-4 py-2 rounded">💰 Dinheiro: {money}</span>
+        <span className="bg-muted px-4 py-2 rounded">📝 Linhas: {line}</span>
+      </motion.div>
 
       {/* Viewport com overflow hidden e flex pra centralizar */}
       <div
@@ -183,6 +192,63 @@ const Upgrades = () => {
                 }),
               )}
             </svg>
+
+            {/* LinkCards (gateways/destraváveis) */}
+            {visibleLinkCards.map((lc, index) => {
+              const statusColor = lc.unlocked
+                ? "border-purple-500 bg-purple-950/20"
+                : lc.canUnlock
+                  ? "border-amber-500 bg-amber-950/20"
+                  : "border-gray-600 bg-gray-900/30 opacity-60";
+
+              return (
+                <motion.div
+                  key={lc.id}
+                  className={`absolute border-2 rounded-lg p-3 w-48 text-center transition-all ${statusColor}`}
+                  style={{
+                    left: lc.position.x,
+                    top: lc.position.y,
+                  }}
+                  initial={{ scale: 0, opacity: 0, y: 20 }}
+                  animate={{ scale: 1, opacity: 1, y: 0 }}
+                  transition={{
+                    duration: 0.4,
+                    delay: (visibleUpgrades.length + index) * 0.1,
+                    ease: "easeOut",
+                  }}
+                  whileHover={{ scale: 1.05, zIndex: 50 }}
+                  whileTap={{ scale: 0.95 }}
+                >
+                  <p className="text-sm font-bold truncate">{lc.name}</p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {lc.description}
+                  </p>
+
+                  {lc.unlocked ? (
+                    <Link to={`/${lc.linkTo}`}>
+                      <Button
+                        variant="default"
+                        size="sm"
+                        className="mt-2 w-full text-xs"
+                      >
+                        Entrar →
+                      </Button>
+                    </Link>
+                  ) : lc.canUnlock ? (
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      className="mt-2 w-full text-xs"
+                      onClick={() => unlockLinkCard(lc.id)}
+                    >
+                      Desbloquear
+                    </Button>
+                  ) : (
+                    <p className="text-xs text-gray-500 mt-2">🔒 Bloqueado</p>
+                  )}
+                </motion.div>
+              );
+            })}
 
             {/* Upgrade cards */}
             {visibleUpgrades.map((up, index) => {

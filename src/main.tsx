@@ -8,6 +8,7 @@ import { StatsProvider } from "./context/StatsProvider";
 import { MusicProvider } from "./context/MusicContext";
 import Upgrades from "./Routes/Upgrades";
 import Start from "./Routes/Start";
+import NewLanguages from "./Routes/NewLanguages";
 
 const router = createBrowserRouter([
   {
@@ -25,6 +26,10 @@ const router = createBrowserRouter([
       {
         path: "/upgrades",
         element: <Upgrades />,
+      },
+      {
+        path: "/newLanguages",
+        element: <NewLanguages />,
       },
     ],
   },

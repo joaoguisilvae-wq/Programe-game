@@ -44,8 +44,14 @@ const Home = () => {
     return null;
   }
 
-  const { line, money, sacrificeCost, sacrificeLevel, handleSacrifice } =
-    context;
+  const {
+    line,
+    money,
+    sacrificeCost,
+    sacrificeLevel,
+    handleSacrifice,
+    handleDevBoost,
+  } = context;
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -98,6 +104,14 @@ const Home = () => {
                 <CircleFadingArrowUp /> Melhorias
               </Button>
             </Link>
+            <Button
+              variant="outline"
+              size="sm"
+              className="w-[62%] ml-[21%] text-xs text-muted-foreground/50 hover:text-muted-foreground/80"
+              onClick={handleDevBoost}
+            >
+              ⚡ Dev Boost
+            </Button>
           </div>
         </div>
         {/* Footer */}

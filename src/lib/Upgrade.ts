@@ -7,7 +7,8 @@ export type UpgradeEffect =
 export type UpgradeRequirement =
   | { type: "money"; amount: number }
   | { type: "line"; amount: number }
-  | { type: "upgrade"; upgradeId: string; minLevel: number };
+  | { type: "upgrade"; upgradeId: string; minLevel: number }
+  | { type: "upgradeCount"; amount: number; minLevel: number };
 
 export interface UpgradeDefinition {
   id: string;
@@ -19,6 +20,15 @@ export interface UpgradeDefinition {
   effect: UpgradeEffect;
   children: string[];
   position: { x: number; y: number };
+}
+
+export interface LinkCardDefinition {
+  id: string;
+  name: string;
+  description: string;
+  requirements: UpgradeRequirement[];
+  LinkPosition: { x: number; y: number };
+  LinkTo: string;
 }
 
 export class Upgrade {
@@ -76,6 +86,11 @@ export class Upgrade {
         case "upgrade": {
           const prereq = upgrades.find((u) => u.id === req.upgradeId);
           if (!prereq || prereq.level < req.minLevel) return false;
+          break;
+        }
+        case "upgradeCount": {
+          const count = upgrades.filter((u) => u.level >= req.minLevel).length;
+          if (count < req.amount) return false;
           break;
         }
       }

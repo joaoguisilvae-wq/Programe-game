@@ -1,6 +1,11 @@
 import { useState, useCallback, type ReactNode } from "react";
 import { StatsContext } from "./StatsContext";
-import { type UpgradeDefinition, Upgrade } from "../lib/Upgrade";
+import {
+  type UpgradeDefinition,
+  Upgrade,
+  type LinkCardDefinition,
+} from "../lib/Upgrade";
+import { LinkCard } from "../lib/LinkCard";
 
 const UPGRADE_DEFINITIONS: UpgradeDefinition[] = [
   {
@@ -56,6 +61,21 @@ const UPGRADE_DEFINITIONS: UpgradeDefinition[] = [
   },
 ];
 
+const LINK_CARD_DEFINITIONS: LinkCardDefinition[] = [
+  {
+    id: "linguagens-programacao",
+    name: "Linguagens de programação",
+    description: "Desbloqueia o caminho das linguagens de programação",
+    requirements: [
+      { type: "line", amount: 100 },
+      { type: "upgradeCount", amount: 1, minLevel: 10 },
+      { type: "upgradeCount", amount: 2, minLevel: 1 },
+    ],
+    LinkPosition: { x: 900, y: 550 },
+    LinkTo: "newLanguages",
+  },
+];
+
 export const StatsProvider = ({ children }: { children: ReactNode }) => {
   const [money, setMoney] = useState<number>(0);
   const [line, setLine] = useState<number>(0);
@@ -64,6 +84,9 @@ export const StatsProvider = ({ children }: { children: ReactNode }) => {
   const [sacrificeCost, setSacrificeCost] = useState<number>(100);
   const [upgrades, setUpgrades] = useState<Upgrade[]>(
     UPGRADE_DEFINITIONS.map((def) => new Upgrade(def)),
+  );
+  const [linkCards, setLinkCards] = useState<LinkCard[]>(
+    LINK_CARD_DEFINITIONS.map((def) => new LinkCard(def)),
   );
 
   const applyUpgradeEffects = useCallback(() => {
@@ -96,7 +119,9 @@ export const StatsProvider = ({ children }: { children: ReactNode }) => {
     setLine((prev) => prev + 1 + lineBonus);
     setMoney(
       (prev) =>
-        prev + (1 + moneyBonus) * clickMultiplier * (sacrificeLevel + 1),
+        prev +
+        (1 + moneyBonus) * clickMultiplier * (sacrificeLevel + 1) +
+        parseFloat((lineBonus * 0.1).toFixed(0)),
     );
   };
 
@@ -138,6 +163,26 @@ export const StatsProvider = ({ children }: { children: ReactNode }) => {
     [money, line],
   );
 
+  const handleDevBoost = useCallback((): void => {
+    setMoney((prev) => prev + 9_000_000);
+    setLine((prev) => prev + 9_000_000);
+  }, []);
+
+  const unlockLinkCard = useCallback((linkCardId: string): void => {
+    setLinkCards((prev) =>
+      prev.map((lc) => {
+        if (lc.id === linkCardId) {
+          const newLc = new LinkCard(
+            LINK_CARD_DEFINITIONS.find((d) => d.id === linkCardId)!,
+          );
+          newLc.unlocked = true;
+          return newLc;
+        }
+        return lc;
+      }),
+    );
+  }, []);
+
   const handleSacrifice = (): void => {
     if (money >= sacrificeCost) {
       setMoney(0);
@@ -168,6 +213,21 @@ export const StatsProvider = ({ children }: { children: ReactNode }) => {
     };
   });
 
+  const linkCardsForContext = linkCards.map((lc) => {
+    const canUnlock = lc.isUnlockable(upgrades, money, line);
+    const revealed = lc.isRevealed(upgrades);
+    return {
+      id: lc.id,
+      name: lc.name,
+      description: lc.description,
+      position: lc.position,
+      linkTo: lc.linkTo,
+      unlocked: lc.unlocked,
+      revealed,
+      canUnlock,
+    };
+  });
+
   return (
     <StatsContext.Provider
       value={{
@@ -177,7 +237,10 @@ export const StatsProvider = ({ children }: { children: ReactNode }) => {
         sacrificeCost,
         handleClick,
         handleSacrifice,
+        handleDevBoost,
+        unlockLinkCard,
         upgrades: upgradesForContext,
+        linkCards: linkCardsForContext,
       }}
     >
       {children}
