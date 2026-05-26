@@ -26,6 +26,15 @@ export interface LinkCardContextItem {
   canUnlock: boolean;
 }
 
+export interface RawSaveData {
+  money: number;
+  line: number;
+  sacrificeLevel: number;
+  sacrificeCost: number;
+  upgrades: { id: string; level: number; cost: number }[];
+  linkCards: { id: string; unlocked: boolean }[];
+}
+
 export interface StatsContextType {
   money: number;
   line: number;
@@ -37,6 +46,8 @@ export interface StatsContextType {
   unlockLinkCard: (linkCardId: string) => void;
   upgrades: UpgradeContextItem[];
   linkCards: LinkCardContextItem[];
+  getSaveData: () => RawSaveData;
+  loadSaveData: (data: RawSaveData) => void;
 }
 
 export const StatsContext = createContext<StatsContextType | null>(null);

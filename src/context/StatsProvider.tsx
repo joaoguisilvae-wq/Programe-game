@@ -79,7 +79,6 @@ const LINK_CARD_DEFINITIONS: LinkCardDefinition[] = [
 export const StatsProvider = ({ children }: { children: ReactNode }) => {
   const [money, setMoney] = useState<number>(0);
   const [line, setLine] = useState<number>(0);
-  const [isCode, setIsCode] = useState<boolean>(false);
   const [sacrificeLevel, setSacrificeLevel] = useState<number>(0);
   const [sacrificeCost, setSacrificeCost] = useState<number>(100);
   const [upgrades, setUpgrades] = useState<Upgrade[]>(
@@ -189,10 +188,68 @@ export const StatsProvider = ({ children }: { children: ReactNode }) => {
       setLine(0);
       setSacrificeLevel((prev) => prev + 1);
       setSacrificeCost((prev) => prev * 2);
-      setIsCode(false);
       setUpgrades(UPGRADE_DEFINITIONS.map((def) => new Upgrade(def)));
     }
   };
+
+  const getSaveData = useCallback(() => {
+    return {
+      money,
+      line,
+      sacrificeLevel,
+      sacrificeCost,
+      upgrades: upgrades.map((u) => ({
+        id: u.id,
+        level: u.level,
+        cost: u.cost,
+      })),
+      linkCards: linkCards.map((lc) => ({ id: lc.id, unlocked: lc.unlocked })),
+    };
+  }, [money, line, sacrificeLevel, sacrificeCost, upgrades, linkCards]);
+
+  const loadSaveData = useCallback(
+    (data: {
+      money: number;
+      line: number;
+      sacrificeLevel: number;
+      sacrificeCost: number;
+      upgrades: { id: string; level: number; cost: number }[];
+      linkCards: { id: string; unlocked: boolean }[];
+    }) => {
+      setMoney(data.money);
+      setLine(data.line);
+      setSacrificeLevel(data.sacrificeLevel);
+      setSacrificeCost(data.sacrificeCost);
+      setUpgrades((prev) => {
+        return prev.map((up) => {
+          const saved = data.upgrades.find((su) => su.id === up.id);
+          if (saved) {
+            const restored = new Upgrade(
+              UPGRADE_DEFINITIONS.find((d) => d.id === up.id)!,
+              saved.level,
+            );
+            restored.cost = saved.cost;
+            return restored;
+          }
+          return up;
+        });
+      });
+      setLinkCards((prev) => {
+        return prev.map((lc) => {
+          const saved = data.linkCards.find((slc) => slc.id === lc.id);
+          if (saved) {
+            const restored = new LinkCard(
+              LINK_CARD_DEFINITIONS.find((d) => d.id === lc.id)!,
+            );
+            restored.unlocked = saved.unlocked;
+            return restored;
+          }
+          return lc;
+        });
+      });
+    },
+    [],
+  );
 
   const upgradesForContext = upgrades.map((u) => {
     const unlocked = u.isUnlocked(upgrades, money, line);
@@ -239,6 +296,8 @@ export const StatsProvider = ({ children }: { children: ReactNode }) => {
         handleSacrifice,
         handleDevBoost,
         unlockLinkCard,
+        getSaveData,
+        loadSaveData,
         upgrades: upgradesForContext,
         linkCards: linkCardsForContext,
       }}

@@ -47,13 +47,22 @@ const Start = () => {
               </Button>
             </Link>
 
-            <div className="flex gap-4">
+            <div className="flex gap-4 flex-wrap justify-center">
               <Link to="/achievements">
                 <Button
                   variant="outline"
                   className="text-base px-6 py-5 shadow-lg hover:scale-105 transition-transform border-white/20 text-gray-200 hover:text-white hover:bg-white/10"
                 >
                   Conquistas
+                </Button>
+              </Link>
+
+              <Link to="/saves">
+                <Button
+                  variant="outline"
+                  className="text-base px-6 py-5 shadow-lg hover:scale-105 transition-transform border-white/20 text-gray-200 hover:text-white hover:bg-white/10"
+                >
+                  Saves
                 </Button>
               </Link>
 
