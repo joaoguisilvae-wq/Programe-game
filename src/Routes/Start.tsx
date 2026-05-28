@@ -38,7 +38,7 @@ const Start = () => {
           </p>
 
           <div className="flex flex-col items-center gap-4">
-            <Link to="/home">
+            <Link to="/saves">
               <Button
                 size="lg"
                 className="text-lg px-10 py-6 shadow-xl hover:scale-105 transition-transform w-56"
@@ -56,16 +56,6 @@ const Start = () => {
                   Conquistas
                 </Button>
               </Link>
-
-              <Link to="/saves">
-                <Button
-                  variant="outline"
-                  className="text-base px-6 py-5 shadow-lg hover:scale-105 transition-transform border-white/20 text-gray-200 hover:text-white hover:bg-white/10"
-                >
-                  Saves
-                </Button>
-              </Link>
-
               <Link to="/settings">
                 <Button
                   variant="outline"
